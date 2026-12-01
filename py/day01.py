@@ -1,12 +1,14 @@
 import sys
 from collections import Counter
+from functools import reduce
+from operator import mul
 
 
 def main():
     nums = Counter(int(line) for line in sys.stdin)
-    res = nums.most_common()
-    print(res[0][0] * res[1][0] * res[2][0])
-    print(res[-1][0] * res[-2][0] * res[-3][0])
+    res = [k for (k, v) in nums.most_common()]
+    print(reduce(mul, res[:3], initial=1))
+    print(reduce(mul, res[-3:], initial=1))
 
 
 if __name__ == "__main__":
