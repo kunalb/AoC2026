@@ -1,0 +1,15 @@
+name = "AoC2027"
+version = "0.1.0"
+defaultTargets = ["aoc2027"]
+
+[[lean_lib]]
+name = "AoC2027"
+
+[[lean_exe]]
+name = "aoc2027"
+root = "Main"
+
+[[lean_exe]]
+name = "day01"
+root = "AoC2027.Day01"
+
