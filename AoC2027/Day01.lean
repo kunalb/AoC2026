@@ -1,24 +1,17 @@
 import Std.Data.HashMap
 
-def test := #["1", "2", "1"]
+def sortByFreq (l : Array Nat) : Array Nat := 
+  l.foldl (fun acc x => acc.alter x (fun y => some (y.getD 0 + 1)))
+          (∅ : Std.HashMap Nat Nat)
+    |>.toArray
+    |>.qsort (·.2 < ·.2)
+    |>.map (·.1)
 
-def countPairs (l : Array String) : Array Nat := 
-  let arr := l |> Array.map String.toNat! |> Array.foldl 
-                (fun acc x => acc.alter x (fun y => 
-                      match y with 
-                      | some val => (val + 1 : Nat)
-                      | none => (1 : Nat)))
-                Std.HashMap.emptyWithCapacity
-                |> Std.HashMap.toArray
-  (arr.qsort (fun a b => a.2 < b.2)).map (·.1)
+#guard sortByFreq #[1, 2, 1] == #[2, 1]
 
-
-def mul (xs : Array Nat) : Nat := xs.foldl Mul.mul 1
- 
 def main : IO Unit := do
-  let input <- IO.getStdin
-  let lines <- input.lines
-  let pairs := countPairs lines
+  let lines ← (← IO.getStdin).lines
+  let nums := sortByFreq (lines.filterMap (·.trimAscii.toNat?))
 
-  IO.println s!"{mul (pairs.reverse.take 3)}"
-  IO.println s!"{mul (pairs.take 3)}"
+  IO.println (nums.drop (nums.size - 3)).prod
+  IO.println (nums.take 3).prod
