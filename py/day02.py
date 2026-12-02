@@ -21,11 +21,17 @@ def main():
     print(dist)
 
     counter = Counter(path)
+    print(counter)
+
     max_dist = 0
     max_dist += 6 * counter["r"]
+    cur = "r"
     for ch in "vbgyo":
-        max_dist += 5
-        max_dist += 6 * (counter[ch] - 1)
+        if ch not in counter:
+            continue
+        step = (lookup[ch] - lookup[cur]) % 6
+        max_dist += step + 6 * (counter[ch] - 1)
+        cur = ch
     print(max_dist)
 
 
