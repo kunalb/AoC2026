@@ -2,31 +2,8 @@ import sys
 from itertools import combinations
 
 
-def part1(grid):
-    crosses = []
-    for i, row in enumerate(grid):
-        crosses.append(dict())
-        for j, pt in enumerate(row):
-            if pt == "#":
-                crosses[i][j] = True
-
-    squares = 0
-    for i, row in enumerate(crosses):
-        for (a, b) in combinations(list(row.keys()), 2):
-            side = b - a
-            if (i + side) >= len(crosses):
-                continue
-
-            bottom = crosses[i + side]
-            if a in bottom and b in bottom:
-                squares +=1 
-
-    print(squares)
-
-
-def part2(grid):
+def solve(grid, rotated=False):
     treelist = list()
-
     for i, row in enumerate(grid):
         for j, pt in enumerate(row):
             if pt != "#":
@@ -37,8 +14,10 @@ def part2(grid):
     treeset = set(treelist)
 
     count = 0
-
     for (a, b) in combinations(treelist, 2):
+        if not rotated and a.real != b.real:
+            continue
+
         if not (a.real <= b.real and a.imag < b.imag):
             continue
 
@@ -58,8 +37,8 @@ def part2(grid):
 
 def main():
     grid = sys.stdin.read().strip().split()
-    part1(grid)
-    part2(grid)
+    solve(grid)
+    solve(grid, rotated=True)
 
 
 if __name__ == "__main__":
