@@ -4,35 +4,39 @@ def order := "roygbv"
 def lookup := order.toList.zipIdx |> Std.HashMap.ofList
 def len := order.length
 
-def part1 (program : String) : Int32 :=
-  let addLen (x : Int32) := if x <= 0 then x + len.toInt32 else x
+def dist (a b : Nat) : Nat :=
+  if a <= b then len + a - b else a - b
 
-  program.foldl
-    (fun (pt, dist) ch => (ch, dist + addLen (lookup[ch]!.toInt32 - lookup[pt]!.toInt32)))
-    ('r', 0)
+def parse (s : String) : Except String (Array Nat) :=
+  s.chars.toArray.mapM fun ch => 
+    match lookup[ch]? with
+    | some idx => .ok idx
+    | none     => .error s!"Unexpected character: '{ch}'"
+
+def part1 (steps : Array Nat) : Nat :=
+  steps.foldl
+    (fun (pt, d) ch => (ch, d + dist ch pt))
+    (0, 0)
     |>.2
 
-def part2 (program: String) : Nat :=
-  let counts := program.foldl 
+def part2 (steps : Array Nat) : Nat :=
+  let counts := steps.foldl 
     (fun m ch => m.alter ch (fun x => some (x.getD 0 + 1)))
-    (∅ : Std.HashMap Char Nat)
+    (∅ : Std.HashMap Nat Nat)
 
-  let safeDist a b := 
-    let idxA := dbgTraceVal lookup[dbgTraceVal a]!
-    let idxB := dbgTraceVal lookup[dbgTraceVal b]!
-    if idxA <= idxB then len + idxA - idxB else idxA - idxB
-
-  (order.drop 1).revChars.toList.filter (counts.contains ·) 
+  (1...len).toList.reverse
+    |>.filterMap (fun c => counts[c]?.map (c, ·))
     |>.foldl
-    (fun (pt, dist) ct => (ct, dist + dbgTraceVal (safeDist ct pt) + len * (counts[ct]?.getD 0 - 1)))
-    ('r', 6 * counts['r']?.getD 0)
+      (fun (pt, d) (ct, n) => (ct, d + dist ct pt + len * (n - 1)))
+      (0, len * counts.getD 0 0)
     |>.2
 
 def main : IO Unit := do
   let line ← (← IO.getStdin).readToEnd 
   let program := line.trimAscii.toString
-  IO.println (part1 program)
-  IO.println (part2 program)
+  let steps ← IO.ofExcept (parse program)
+  IO.println (part1 steps)
+  IO.println (part2 steps)
 
 
 
