@@ -1,25 +1,18 @@
-def solve (barcode : String) : Except String Nat := 
-  let ms (sz : Nat) : Option Nat :=
-    Id.run do
-      let mut pat := (barcode.take sz).copy.chars.toArray
+def solve (barcode : String) : Except String Nat := do
+  for sz in 1...=barcode.length do
+    if ms sz then
+      return sz
+  throw barcode
+  where ms (sz : Nat) : Bool := Id.run do
+      let mut pat := (barcode.take sz).chars.toArray
       let mut i := 0
-      for ch in barcode do
-        if ch == '?' && pat[i]! == '?' then
-          pure ()
-        else if pat[i]! == '?' then
-          pat := pat.set! i ch
-        else if ch == '?' then
-          pure ()
-        else if pat[i]! != ch then
-          return none
-
+      for ch in (barcode.drop sz).chars do
+        match pat[i]!, ch with
+        | _, '?' => pure ()
+        | '?', _ => pat := pat.set! i ch
+        | p, c => if p != c then return false
         i := (i + 1) % sz
-
-      return some sz
-
-  match ((1...=barcode.length).toList.findSome? ms) with
-  | some val => .ok val
-  | none => .error barcode
+      return true
 
 
 def main : IO Unit := do
