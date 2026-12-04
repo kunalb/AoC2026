@@ -2,13 +2,10 @@ import sys
 
 
 def matches(ps, bs):
-    debug = False
     ps = list(ps)
     i = 0
 
-    debug and print("===", ps)
     for ch in bs:
-        debug and print(ch, bs, ps)
         if ps[i] == "?" and ch == "?":
             ...
         elif ps[i] == "?":
@@ -24,12 +21,9 @@ def matches(ps, bs):
 
 
 def solve(barcode):
-    l = len(barcode)
-
-    for i in range(1, l + 1):
+    for i in range(1, len(barcode) + 1):
         test = barcode[:i]
         if matches(test, barcode):
-            print(barcode, test, i)
             return i
     
     assert False, barcode
