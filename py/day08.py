@@ -18,35 +18,22 @@ def walk_backwards(seed, x):
         step = guess + 1
 
     step_offset = offset - (step * (step - 1))//2 
-
-    # print(x, "Step", step, "offset", offset, step_offset, "origin", 2 * step - step_offset - 1)
-
     return walk_backwards(seed, 2 * step - step_offset -1)
 
 
-    
-
-
 def main():
-    seed = "thbdfwsv"
-    start = 1458  + 100000000000000
-    length = 16
-
-    # seed = "abcde"
-    # start = 60 + 100000000000000
-    # length = 8
-
-    # cur = seed
-    # for i in range(0, start + length):
-    #     cur = cur + cur[i:i + i + 1][::-1]
-
-    # print(cur[start-1: start -1 + length])
+    seed, start, length = map(lambda x: x.strip().split(": ")[1], sys.stdin.readlines())
+    start = int(start)
+    length = int(length)
 
     for i in range(start - 1, start - 1 + length):
         print(walk_backwards(seed, i), end="")
-
-    # for i in range(100000000000000 + start -1, 100000000000000 + start -1 + length):
-    #    walk_backwards(seed, i)
+    print()
+     
+    start += 100000000000000
+    for i in range(start - 1, start - 1 + length):
+        print(walk_backwards(seed, i), end="")
+    print()
 
     
 
